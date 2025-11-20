@@ -1,0 +1,9 @@
+fastapi
+sqlmodel
+uvicorn
+gunicorn
+python-multipart
+dotenv
+pydantic_settings
+pyodbc
+jwt

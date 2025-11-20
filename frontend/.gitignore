@@ -1,0 +1,132 @@
+# ===================== PYTHON / BACKEND =====================
+# Virtual environments
+venv/
+venv310/
+venv312/
+venv*/
+env/
+ENV/
+.venv/
+venv.bak/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.dmypy.json
+.dmypy.json
+
+# Database files (SQLite - never commit!)
+*.db
+*.sqlite
+*.sqlite3
+instance/
+*.db-journal
+
+# Environment variables & secrets
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+*.env
+.env.backup
+
+# FastAPI / Uvicorn logs
+uvicorn.log
+*.log
+logs/
+
+# Uploads & static generated files
+backend/static/uploads/
+backend/static/
+!backend/static/.gitkeep
+
+# ===================== FRONTEND (React/Vite) =====================
+# Node modules
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+
+# Vite
+.vite/
+
+# React/Vite cache
+.cache/
+.temp/
+.tmp/
+
+# NPM/Yarn/PNPM
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===================== IDE & OS FILES =====================
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# PyCharm / IntelliJ
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.fuse_hidden*
+.nfs*
+
+# ===================== MISC =====================
+*.bak
+*.swp
+*.tmp
+*.temp
+*.cache
+*.DS_Store
+
+# Jupyter
+.ipynb_checkpoints
+
+# Docker (if you add later)
+.docker/
+docker-compose.override.yml
+
+# Test reports
+htmlcov/
+.coverage
+.pytest_cache/
