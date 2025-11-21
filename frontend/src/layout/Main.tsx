@@ -402,7 +402,7 @@ const Main: React.FC = () => {
             <div className="flex items-center gap-6 text-xs sm:text-sm">
               
               <span className="hidden sm:inline">
-                Powered by <span className="font-semibold text-blue-600">DILIGENCE FABRIC</span>
+                Powered by <span className="font-semibold text-blue-600">Diligence Fabric</span>
               </span>
             </div>
           </div>
