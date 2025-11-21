@@ -22,7 +22,9 @@ import {
 import { getDiligenceFabricSDK } from "../services/DFService";
 import logo from "../assets/DF-Logo.svg";
 import Swal from "sweetalert2";
+import { getApiBase } from "../config/api-helper";
 
+const API_BASE = getApiBase();
 // SweetAlert2 Toast Configuration
 const Toast = Swal.mixin({
   toast: true,
@@ -206,7 +208,7 @@ const Main: React.FC = () => {
     files.forEach((file) => formData.append("attachments", file));
 
     try {
-      const res = await fetch("http://localhost:8000/tickets/", {
+      const res = await fetch(`${API_BASE}/tickets/`, {
         method: "POST",
         headers: {
           Authorization: userEmail,
@@ -223,7 +225,7 @@ const Main: React.FC = () => {
 
       // Send confirmation email (non-blocking)
       try {
-        await fetch(`http://localhost:8000/notify-new-ticket/${result.id}`, {
+        await fetch(`${API_BASE}/notify-new-ticket/${result.id}`, {
           method: "POST",
           headers: { Authorization: userEmail },
         });

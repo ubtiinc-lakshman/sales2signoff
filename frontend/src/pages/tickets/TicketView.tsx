@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { Toast } from "../../components/Toast";
+import { getApiBase } from "../../config/api-helper";
  
 /* ================= INTERFACES ================= */
  
@@ -36,7 +37,8 @@ interface Ticket {
 }
  
 /* ================= COMPONENT ================= */
- 
+
+const API_BASE = getApiBase()
 const TicketView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -93,7 +95,7 @@ const TicketView = () => {
       try {
         setError(null);
  
-        const response = await fetch(`http://localhost:8000/tickets/${id}`, {
+        const response = await fetch(`${API_BASE}/tickets/${id}`, {
           method: "GET",
           headers: {
             Authorization: userData.email,
@@ -145,7 +147,7 @@ const TicketView = () => {
     formData.append("is_private", "false");
  
     try {
-      const msgRes = await fetch(`http://localhost:8000/ticket-messages/${id}`, {
+      const msgRes = await fetch(`${API_BASE}/ticket-messages/${id}`, {
         method: "POST",
         headers: {
           Authorization: userData.email,
@@ -155,12 +157,12 @@ const TicketView = () => {
  
       if (!msgRes.ok) throw new Error(await msgRes.text());
  
-      await fetch(`http://localhost:8000/notify-reply/${id}`, {
+      await fetch(`${API_BASE}/notify-reply/${id}`, {
         method: "POST",
         headers: { Authorization: userData.email },
       });
  
-      const res = await fetch(`http://localhost:8000/tickets/${id}`, {
+      const res = await fetch(`${API_BASE}/tickets/${id}`, {
         headers: { Authorization: userData.email },
       });
  
@@ -204,7 +206,7 @@ const TicketView = () => {
     if (!confirm.isConfirmed) return;
  
     try {
-      const res = await fetch(`http://localhost:8000/tickets/${id}/status`, {
+      const res = await fetch(`${API_BASE}/tickets/${id}/status`, {
         method: "PATCH",
         headers: {
           Authorization: userData.email,
@@ -215,7 +217,7 @@ const TicketView = () => {
  
       if (!res.ok) throw new Error(await res.text());
  
-      await fetch(`http://localhost:8000/notify-closed/${id}`, {
+      await fetch(`${API_BASE}/notify-closed/${id}`, {
         method: "POST",
         headers: { Authorization: userData.email },
       });

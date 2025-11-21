@@ -12,6 +12,9 @@ import {
   Trash2,
 } from "lucide-react";
 import StageModal from "@/components/StageModal";
+import { getApiBase } from "../config/api-helper";
+
+const API_BASE = getApiBase();
 
 export default function Stages() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -46,7 +49,7 @@ export default function Stages() {
 
   const fetchProjects = async () => {
     try {
-      const res = await axios.get("http://localhost:8000/projects/");
+      const res = await axios.get(`${API_BASE}/projects/`);
       setProjects(res.data || []);
     } catch (err) {
       console.error("Error fetching projects:", err);
@@ -55,7 +58,7 @@ export default function Stages() {
 
   const fetchStages = async () => {
     try {
-      const res = await axios.get("http://localhost:8000/stages/");
+      const res = await axios.get(`${API_BASE}/stages/`);
       setStages(res.data || []);
     } catch (err) {
       console.error("Error fetching stages:", err);
@@ -94,13 +97,12 @@ export default function Stages() {
   const handleSave = async (stage: any) => {
     try {
       if (stage.id) {
-        const res = await axios.put(
-          `http://localhost:8000/stages/${stage.id}`,
-          stage
+        const res = await axios.put(`${API_BASE}/stages/${stage.id}`, stage);
+        setStages((prev) =>
+          prev.map((s) => (s.id === stage.id ? res.data : s))
         );
-        setStages((prev) => prev.map((s) => (s.id === stage.id ? res.data : s)));
       } else {
-        const res = await axios.post("http://localhost:8000/stages/", stage);
+        const res = await axios.post(`${API_BASE}/stages/`, stage);
         setStages((prev) => [...prev, res.data]);
       }
       handleCloseModal();
@@ -113,7 +115,7 @@ export default function Stages() {
   const deleteStage = async (id: string) => {
     if (!confirm("Are you sure you want to delete this stage?")) return;
     try {
-      await axios.delete(`http://localhost:8000/stages/${id}`);
+      await axios.delete(`${API_BASE}/stages/${id}`);
       setStages((prev) => prev.filter((s) => s.id !== id));
     } catch (err) {
       console.error("Error deleting stage:", err);
@@ -150,7 +152,11 @@ export default function Stages() {
     const colors: Record<string, { bg: string; text: string; icon: any }> = {
       not_started: { bg: "bg-gray-100", text: "text-gray-700", icon: null },
       in_progress: { bg: "bg-blue-100", text: "text-blue-700", icon: Zap },
-      completed: { bg: "bg-green-100", text: "text-green-700", icon: CheckCircle },
+      completed: {
+        bg: "bg-green-100",
+        text: "text-green-700",
+        icon: CheckCircle,
+      },
     };
     return colors[status] || colors.not_started;
   };
@@ -186,7 +192,9 @@ export default function Stages() {
       result = result.filter((s) => (s.startDate || "") >= filters.startDate);
     }
     if (filters.actualEndDate) {
-      result = result.filter((s) => (s.approvalDate || "") >= filters.actualEndDate);
+      result = result.filter(
+        (s) => (s.approvalDate || "") >= filters.actualEndDate
+      );
     }
     if (filters.status) {
       result = result.filter((s) => s.status === filters.status);
@@ -208,7 +216,7 @@ export default function Stages() {
     try {
       setUploading(true);
       await axios.post(
-        `http://localhost:8000/stages/${selectedStage.id}/upload_pdf`,
+        `${API_BASE}/stages/${selectedStage.id}/upload_pdf`,
         form,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
@@ -325,11 +333,15 @@ export default function Stages() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Status</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">
+                Status
+              </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                disabled={stage?.status === "Completed" || stage?.status === "Closed"}
+                disabled={
+                  stage?.status === "Completed" || stage?.status === "Closed"
+                }
                 className="w-full rounded-xl border-2 border-slate-200 px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
               >
                 <option value="Not Started">Not Started</option>
@@ -405,7 +417,7 @@ export default function Stages() {
                           className="p-2 rounded-full hover:bg-slate-100 transition"
                         >
                           <Calendar className="w-5 h-5 text-slate-700 mx-auto" />
-                      </button>
+                        </button>
                       </td>
 
                       <td className="px-6 py-3 text-center">
@@ -429,7 +441,7 @@ export default function Stages() {
 
                           {stage.pdfFilename ? (
                             <a
-                              href={`http://localhost:8000/stages/${stage.id}/download_pdf`}
+                              href={`${API_BASE}/stages/${stage.id}/download_pdf`}
                               target="_blank"
                               rel="noreferrer"
                               className="text-sm text-slate-700 underline"
@@ -461,7 +473,10 @@ export default function Stages() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
+                  <td
+                    colSpan={6}
+                    className="px-6 py-12 text-center text-slate-500"
+                  >
                     No stages found.
                   </td>
                 </tr>
@@ -489,7 +504,9 @@ export default function Stages() {
             >
               <X className="w-5 h-5" />
             </button>
-            <h2 className="text-lg font-semibold text-slate-900 mb-4">Stage Dates</h2>
+            <h2 className="text-lg font-semibold text-slate-900 mb-4">
+              Stage Dates
+            </h2>
             <div className="space-y-3 text-sm text-slate-700">
               <div className="flex justify-between border-b pb-2">
                 <span className="font-medium">Start Date:</span>
@@ -514,13 +531,17 @@ export default function Stages() {
             >
               <X className="w-5 h-5" />
             </button>
-            <h2 className="text-lg font-semibold text-slate-900 mb-4">Upload Files</h2>
+            <h2 className="text-lg font-semibold text-slate-900 mb-4">
+              Upload Files
+            </h2>
 
             <input
               type="file"
               accept="application/pdf"
               onChange={(e) =>
-                setUploadFile(e.target.files && e.target.files[0] ? e.target.files[0] : null)
+                setUploadFile(
+                  e.target.files && e.target.files[0] ? e.target.files[0] : null
+                )
               }
               className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
             />
