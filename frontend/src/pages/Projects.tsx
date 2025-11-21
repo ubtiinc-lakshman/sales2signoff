@@ -28,7 +28,7 @@ interface ProjectsProps {
 
 // Adjust to your backend URL
 const API_BASE = getApiBase();
-
+console.log("Using API_BASE:", API_BASE);
 function StageListInline({ 
   projectId, 
   onStageClick 

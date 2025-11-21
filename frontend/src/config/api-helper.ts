@@ -2,7 +2,8 @@ export function getApiBase(): string {
   // 1) try Vite's import.meta.env (do not wrap in typeof import checks)
   try {
     // @ts-ignore - import.meta is a Vite/browser ESM feature
-    const v = (import.meta as any)?.env?.VITE_API_BASE || (import.meta as any)?.env?.API_BASE;
+    const v = import.meta.env.VITE_API_BASE || (import.meta as any)?.env?.API_BASE;
+    // console.log("import.meta.env API_BASE:", v);
     if (v) return String(v).replace(/\/$/, "");
   } catch {
     // ignore if import.meta isn't supported in this transform environment
@@ -41,7 +42,8 @@ export function getGptBase(): string {
   // 1) try Vite's import.meta.env (do not wrap in typeof import checks)
   try {
     // @ts-ignore - import.meta is a Vite/browser ESM feature
-    const v = (import.meta as any)?.env?.VITE_GPT_API_BASE || (import.meta as any)?.env?.API_BASE;
+    const v = import.meta.env.VITE_GPT_API_BASE || (import.meta as any)?.env?.API_BASE;
+    // console.log("import.meta.env GPT_API_BASE:", v);
     if (v) return String(v).replace(/\/$/, "");
   } catch {
     // ignore if import.meta isn't supported in this transform environment
