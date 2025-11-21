@@ -292,7 +292,7 @@ const TicketList = () => {
                       <span className="text-slate-700 truncate">{ticket.customer_name}</span>
                     </div>
  
-                    <div className="col-span-2 text-blue-700 truncate">{ticket.assigned_to}</div>
+                    <div className="col-span-2 text-blue-700 truncate">{"Admin"}</div>
  
                     <div className="col-span-1">
                       <span className={`px-2 py-1 text-xs rounded font-medium ${
