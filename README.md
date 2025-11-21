@@ -16,11 +16,9 @@ This application template can be used as a starter kit for building Diligence Fa
 - [Executive Summary](#-executive-summary-automating-the-journey-from-lead-to-closure)
 - [Prerequisites](#prerequisites)
 - [Technology Stack](#technology-stack)
-- [Key Features]
-- [Setup](#setup)
-- [Build](#building)
-- [Upgrade Template](#how-to-upgrade-the-template-manual-process)
-- [Deploy](#deployment)
+- [Key Features](#key-features)
+- [Innovation](#-innovation--value-proposition-hackathon-highlights)
+- [Future Enhancements](#-future-enhancements)
 - [Feedback](#feedback)
 
 
