@@ -11,7 +11,10 @@ import {
   Users,
   MessageSquare,
 } from "lucide-react";
- 
+import { getApiBase } from "../../config/api-helper";
+
+
+const API_BASE = getApiBase();
 interface TicketType {
   id: number;
   issue_name: string;
@@ -97,7 +100,7 @@ const TicketList = () => {
     setUserRole(role.includes("admin") ? "admin" : "user");
  
     try {
-      const response = await fetch("http://localhost:8000/tickets/", {
+      const response = await fetch(`${API_BASE}/tickets/`, {
         headers: {
           Authorization: email,
           "Content-Type": "application/json",
@@ -364,9 +367,9 @@ const TicketList = () => {
             <div className="relative bg-slate-100">
               <div className="flex items-center justify-center min-h-[500px] max-h-[70vh] p-6">
                 {modalImages[currentIndex].endsWith(".pdf") ? (
-                  <iframe src={"http://localhost:8000" + modalImages[currentIndex]} className="w-full h-[600px] rounded-lg border-2 border-slate-300 bg-white shadow-inner"></iframe>
+                  <iframe src={API_BASE + modalImages[currentIndex]} className="w-full h-[600px] rounded-lg border-2 border-slate-300 bg-white shadow-inner"></iframe>
                 ) : (
-                  <img src={"http://localhost:8000" + modalImages[currentIndex]} className="max-h-[65vh] max-w-full object-contain rounded-lg shadow-lg" alt="Attachment" />
+                  <img src={API_BASE + modalImages[currentIndex]} className="max-h-[65vh] max-w-full object-contain rounded-lg shadow-lg" alt="Attachment" />
                 )}
               </div>
  
@@ -386,7 +389,7 @@ const TicketList = () => {
               <div className="text-sm text-slate-600">
                 {modalImages[currentIndex].endsWith(".pdf") ? "PDF Document" : "Image"}
               </div>
-              <a href={"http://localhost:8000" + modalImages[currentIndex]} target="_blank" rel="noopener noreferrer"
+              <a href={API_BASE + modalImages[currentIndex]} target="_blank" rel="noopener noreferrer"
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
                 Open in New Tab
               </a>
