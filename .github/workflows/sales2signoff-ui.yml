@@ -15,7 +15,7 @@ jobs:
  # You should configure this environment as close as possible to the production environment, e.g. using Ubuntu for Linux apps, using the same Node version
   build:
     runs-on: ubuntu-latest
-
+    environment: 'ui-prod'
     steps:
       - uses: actions/checkout@v3
 
@@ -26,6 +26,10 @@ jobs:
 
       - name: Install dependencies, build, and test
         working-directory: frontend
+        env:
+          # These will automatically pull from your Production environment secrets
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_GPT_API_BASE: ${{ secrets.VITE_GPT_API_BASE }}
         run: |
           npm install
           npm run build --if-present
