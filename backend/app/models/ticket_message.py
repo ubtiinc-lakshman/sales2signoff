@@ -5,7 +5,7 @@ from datetime import datetime
 
 class TicketMessage(SQLModel, table=True):
     __tablename__ = "ticket_message"
-
+    
     id: Optional[int] = Field(default=None, primary_key=True)
     ticket_id: int = Field(foreign_key="supportticket.id", index=True)
     author_name: str = Field(max_length=255)
@@ -25,4 +25,3 @@ class TicketMessageRead(SQLModel):
     is_private: bool
     created_at: datetime
     attachments: Optional[str]
- 

@@ -159,3 +159,17 @@ def recalc_stage(stage_id: str, session: Session = Depends(get_session)):
     session.commit()
     session.refresh(stage)
     return stage
+# ADD THIS at the end of stages.py if not already present
+@router.get("/", response_model=List[Stage])
+def get_all_stages(session: Session = Depends(get_session)):
+    """Return ALL stages from all projects — used by dashboard"""
+    stages = session.exec(select(Stage)).all()
+    
+    # Convert date fields to ISO strings for frontend compatibility
+    for stage in stages:
+        for field in ["startDate", "endDate"]:
+            val = getattr(stage, field, None)
+            if val and hasattr(val, "isoformat"):
+                setattr(stage, field, val.isoformat())
+    
+    return stages

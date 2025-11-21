@@ -347,3 +347,10 @@ def update_task_put(task_id: str, updated: Task, session: Session = Depends(get_
         sync_project_actual_hours(session, db.projectId)
 
     return db
+
+# ADD THIS at the end of tasks.py
+@router.get("/", response_model=List[Task])
+def get_all_tasks(session: Session = Depends(get_session)):
+    """Return ALL tasks from all projects — used by dashboard for actual hours calculation"""
+    tasks = session.exec(select(Task)).all()
+    return tasks
