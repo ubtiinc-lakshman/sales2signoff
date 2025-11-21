@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import { PublicClientApplication } from "@azure/msal-browser";
-import logo from "../assets/DF-Logo.svg";
+import logo from "../assets/logo.png";
+import logo1 from "../assets/DF-Logo.svg";
 import microsoftIcon from "../images/microsoftIcon.svg";
 import { getDiligenceFabricSDK } from "../services/DFService";
 import config from "../config/default.json";
@@ -278,6 +279,13 @@ const Login: React.FC = () => {
                 />
                 Sign in with Microsoft
               </button>
+              <div className="mt-4 flex items-center justify-center space-x-3">
+                <h2 className="text-sm text-gray-500 text-center">
+                  powered by <span className="font-semibold"></span>
+                </h2>
+                <img className="w-32 h-16" src={logo1} alt="UBTI" />
+              </div>
+
             </div>
           </div>
         </form>
