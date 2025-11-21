@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { X, Plus, Edit2, Clock } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { getApiBase } from "../config/api-helper";
 
 type Mode = "add" | "edit";
 
@@ -26,7 +27,7 @@ interface Props {
   onSaved?: (created?: any) => void; // receives canonical created/updated object
 }
 
-const DEFAULT_API = "http://127.0.0.1:8000";
+const DEFAULT_API = getApiBase();
 
 const MilestoneModal: React.FC<Props> = ({
   isOpen,

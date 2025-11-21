@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { getApiBase } from "../config/api-helper";
 
 type Mode = "add" | "edit";
 
@@ -25,7 +26,7 @@ interface Props {
   onSubmit: (payload: any) => Promise<void> | void;
 }
 
-const DEFAULT_API = (import.meta as any)?.env?.VITE_API_BASE || "http://127.0.0.1:8000";
+const DEFAULT_API = (import.meta as any)?.env?.VITE_API_BASE || getApiBase();
 
 const StageModal: React.FC<Props> = ({ isOpen, mode, stage = null, apiBase = DEFAULT_API, onClose, onSubmit }) => {
   const isEdit = mode === "edit";

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { X, Upload } from "lucide-react";
+import { getApiBase } from "../config/api-helper";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = getApiBase();
 
 interface AttachmentMeta {
   id: string;

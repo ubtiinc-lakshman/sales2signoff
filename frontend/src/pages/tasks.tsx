@@ -20,7 +20,7 @@ interface TasksProps {
   currentUser: User | null;
 }
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = getApiBase();
 
 export default function Tasks({ currentUser }: TasksProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);

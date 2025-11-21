@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { User, ArrowRight, Check, Lock } from "lucide-react";
 import axios from "axios";
+import { getApiBase } from "../config/api-helper";
 
 interface ProjectCardProps {
   project: {
@@ -16,13 +17,13 @@ interface ProjectCardProps {
   onClick: () => void;
 
   // Optional integration hooks (non-breaking — card works without them)
-  apiBase?: string; // e.g. "http://127.0.0.1:8000"
+  apiBase?: string;
   enableHoverPreview?: boolean; // default false
   onStageAddTask?: (stageId: string) => void; // called when stage bubble clicked (if provided)
   onRefreshed?: () => void; // parent refresh callback
 }
 
-const DEFAULT_API = "http://127.0.0.1:8000";
+const DEFAULT_API = getApiBase();
 const STAGE_BLOCKS = [
   { key: "lead_initial_call", label: "Lead" },
   { key: "proposal", label: "Proposal" },

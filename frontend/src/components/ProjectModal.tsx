@@ -12,9 +12,10 @@ import {
   ClipboardList,
 } from "lucide-react";
 import axios from "axios";
+import { getApiBase } from "../config/api-helper";
 
 // MOVE API_BASE TO TOP
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = getApiBase();
 
 // Constants
 const CURRENCIES = ["INR", "USD", "EUR"];

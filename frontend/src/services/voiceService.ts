@@ -4,8 +4,9 @@
  */
 
 import axios from 'axios';
+import { getGptBase } from '../config/api-helper';
 
-const API_BASE = 'http://localhost:8000/api/voice';
+const API_BASE = getGptBase();
 
 interface VoiceResponse {
   transcription?: string;

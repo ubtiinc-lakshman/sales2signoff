@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Edit2, Trash2, Clock, Check } from "lucide-react";
 import axios from "axios";
 import ConfirmationModal from "./ConfirmtionModal";
+import { getApiBase } from "../config/api-helper";
 
 export interface Milestone {
   id: string;
@@ -33,7 +34,7 @@ interface Props {
   apiBase?: string;
 }
 
-const DEFAULT_API = (import.meta as any)?.env?.VITE_API_BASE || "http://127.0.0.1:8000";
+const DEFAULT_API = (import.meta as any)?.env?.VITE_API_BASE || getApiBase();
 
 const MilestoneTable: React.FC<Props> = ({
   milestones,
