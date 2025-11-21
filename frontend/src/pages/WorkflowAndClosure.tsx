@@ -125,8 +125,6 @@ const WorkflowAndClosure: React.FC = () => {
 
   const [loadingProjects, setLoadingProjects] = useState(false);
   const [loadingProjectDetail, setLoadingProjectDetail] = useState(false);
-  const [userRole, setUserRole] = useState("");
-  const [currentUserName, setCurrentUserName] = useState("");
 
   // refs / guards
   const currentDetailAbortRef = useRef<AbortController | null>(null);
@@ -336,37 +334,11 @@ const WorkflowAndClosure: React.FC = () => {
     };
   }, [selectedProjectId, loadProjectDetail]);
 
-  // Get user role and name from localStorage
-  useEffect(() => {
-    const userData = JSON.parse(localStorage.getItem("userData") || "{}");
-    const roleName = (userData.RoleName || userData.role || "").toLowerCase();
-    const userName = (userData.name || userData.Name || userData.username || "").toLowerCase();
-    
-    setUserRole(roleName);
-    setCurrentUserName(userName);
-  }, []);
-
   // Derived lists
-  const filteredProjects = useMemo(() => {
-    return projects.filter((p) => {
-      // Name search filter
-      const nameMatch = p.name.toLowerCase().includes(query.toLowerCase());
-      
-      // Role-based filter
-      const isManager = userRole === "manager";
-      const isAdmin = userRole === "admin";
-      
-      // If Manager → only show their projects
-      if (isManager && !isAdmin) {
-        const projectManager = (p.manager || "").toLowerCase();
-        const managerMatch = projectManager.includes(currentUserName);
-        return nameMatch && managerMatch;
-      }
-      
-      // Admin or other roles → show all
-      return nameMatch;
-    });
-  }, [projects, query, userRole, currentUserName]);
+  const filteredProjects = useMemo(() => projects.filter((p) => p.name.toLowerCase().includes(query.toLowerCase())), [
+    projects,
+    query,
+  ]);
   const currentProject = useMemo(() => projects.find((p) => p.id === selectedProjectId) || null, [projects, selectedProjectId]);
 
   // Group milestones for StageAccordion
@@ -715,17 +687,17 @@ const handleAddStageClick = () => {
                 {projectStages.length === 0 ? (
                   <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
                     <p className="text-slate-600">No stages found for this project yet.</p>
-                    <div className="flex items-center gap-3">
-                      {(userRole === "manager" || userRole === "admin") && (
-                        <button
-                          onClick={handleAddStageClick}
-                          disabled={isAddStageDisabled}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <Plus className="w-4 h-4" />
-                          Add Stage
-                        </button>
-                      )}
+                    <div className="mt-4">
+                      <button
+                        onClick={() => {
+                          setStageModalMode("add");
+                          setEditingStage(null);
+                          setIsStageModalOpen(true);
+                        }}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg"
+                      >
+                        Add Stage
+                      </button>
                     </div>
                   </div>
                 ) : (

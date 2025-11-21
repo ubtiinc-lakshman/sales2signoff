@@ -71,24 +71,6 @@ const StageAccordion: React.FC<Props> = ({
   // Determine if stage is fully interactive
   const isInProgress = normalizedStatus === "In Progress";
   const isDisabled = ["Disabled", "Completed", "Closed"].includes(normalizedStatus);
-  const [userRole, setUserRole] = useState("");
-
-  useEffect(() => {
-    const userData = JSON.parse(localStorage.getItem("userData") || "{}");
-    const roleName = (userData.RoleName || userData.role || "").toLowerCase();
-    
-    // 🔍 DEBUG LOGS
-    console.log("=== StageAccordion Role Check ===");
-    console.log("Raw userData:", userData);
-    console.log("RoleName field:", userData.RoleName);
-    console.log("role field:", userData.role);
-    console.log("Final roleName (lowercase):", roleName);
-    console.log("Is Manager?", roleName === "manager");
-    console.log("Is Admin?", roleName === "admin");
-    console.log("================================");
-    
-    setUserRole(roleName);
-  }, []);
 
   // Force close if not In Progress
   useEffect(() => {
@@ -244,43 +226,35 @@ const StageAccordion: React.FC<Props> = ({
           </div>
         </div>
 
-       {/* ACTION BUTTONS — ONLY FOR IN PROGRESS AND (MANAGER OR ADMIN) */}
-        {/* ACTION BUTTONS */}
-      <div className="flex items-center gap-2 ml-4 flex-shrink-0">
-        {isInProgress && (
-          <>
-            {/* Edit/Delete — Only for Manager/Admin */}
-            {(userRole === "manager" || userRole === "admin") && (
-              <>
-                {onEditStage && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEditStage(stage.id);
-                    }}
-                    className="p-2.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-600 transition-all"
-                    title="Edit Stage"
-                  >
-                    <Edit3 className="w-4 h-4" />
-                  </button>
-                )}
+        {/* ACTION BUTTONS — ONLY FOR IN PROGRESS */}
+        <div className="flex items-center gap-2 ml-4 flex-shrink-0">
+          {isInProgress && onEditStage && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditStage(stage.id);
+              }}
+              className="p-2.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-600 transition-all"
+              title="Edit Stage"
+            >
+              <Edit3 className="w-4 h-4" />
+            </button>
+          )}
 
-                {onDeleteStage && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteStage(stage.id);
-                    }}
-                    className="p-2.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-600 transition-all"
-                    title="Delete Stage"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </>
-            )}
+          {isInProgress && onDeleteStage && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onDeleteStage(stage.id);
+              }}
+              className="p-2.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-600 transition-all"
+              title="Delete Stage"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
 
-            {/* Expand/Collapse — Visible to EVERYONE */}
+          {isInProgress && (
             <button
               onClick={() => setOpen(!open)}
               className="p-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-all"
@@ -288,24 +262,23 @@ const StageAccordion: React.FC<Props> = ({
             >
               {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
-          </>
-        )}
-      </div>
-      </div>
-
-     {/* REMOVE THIS ENTIRE BLOCK */}
-    {onAddStage && isInProgress && (userRole === "manager" || userRole === "admin") && (
-      <div className="px-6 pb-4">
-        <div className="flex justify-end">
-          <button
-            onClick={() => onAddStage(projectId)}
-            className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold shadow hover:bg-indigo-700"
-          >
-            + Add Stage
-          </button>
+          )}
         </div>
       </div>
-    )}
+
+      {/* Add Stage Button — only if allowed */}
+      {onAddStage && isInProgress && (
+        <div className="px-6 pb-4">
+          <div className="flex justify-end">
+            <button
+              onClick={() => onAddStage(projectId)}
+              className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold shadow hover:bg-indigo-700"
+            >
+              + Add Stage
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* EXPANDED CONTENT — ONLY FOR IN PROGRESS */}
       <AnimatePresence>
@@ -321,14 +294,12 @@ const StageAccordion: React.FC<Props> = ({
               <div className="flex justify-between items-center mb-4">
                 <h4 className="text-base font-bold text-slate-900">Milestones & Tasks</h4>
 
-                {(userRole === "manager" || userRole === "admin") && (
-                  <button
-                    onClick={handleAddMilestone}
-                    className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold shadow hover:bg-blue-700"
-                  >
-                    + Add Milestone
-                  </button>
-                )}
+                <button
+                  onClick={handleAddMilestone}
+                  className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold shadow hover:bg-blue-700"
+                >
+                  + Add Milestone
+                </button>
               </div>
 
               {loading ? (
