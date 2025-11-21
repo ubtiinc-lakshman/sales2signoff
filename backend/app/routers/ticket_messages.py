@@ -1,70 +1,94 @@
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi import Form, File, UploadFile
-from sqlmodel import Session
-from datetime import datetime
-import json, os
+# app/routers/ticket_messages.py
+from typing import List
+from fastapi import APIRouter, Form, File, UploadFile, Depends, HTTPException, Header
+from sqlmodel import Session, select
+import json
+import os
 
 from app.db.session import get_session
-from app.models.ticket_message import (
-    TicketMessage,
-    TicketMessageCreate,
-    TicketMessageRead,
-)
-from app.models.ticket import SupportTicket
+from app.models.ticket_message import TicketMessage, TicketMessageRead
+from app.models.user import User
+from app.models.role import Role
 
-router = APIRouter(prefix="/ticket-messages", tags=["ticket-messages"])
+router = APIRouter(prefix="/ticket-messages", tags=["Ticket Messages"])
 
 UPLOAD_DIR = "static/uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
-# -------------------------------------------
-# CREATE MESSAGE UNDER TICKET
-# -------------------------------------------
 @router.post("/{ticket_id}", response_model=TicketMessageRead)
-async def add_message(
+async def create_message(
     ticket_id: int,
-    author_name: str = Form(...),
-    role: str = Form(...),             # "Customer" or "Support"
     message: str = Form(...),
     is_private: bool = Form(False),
-    attachments: list[UploadFile] = File(default_factory=list),
+    attachments: List[UploadFile] = File(default_factory=list),
     session: Session = Depends(get_session),
+    Authorization: str = Header(None),     # <-- email comes here
 ):
+    """
+    Creates a new message for a ticket.
+    User email comes from Authorization header.
+    Name + Role are pulled from User + Role tables automatically.
+    """
 
-    ticket = session.get(SupportTicket, ticket_id)
-    if not ticket:
-        raise HTTPException(status_code=404, detail="Ticket not found")
+    # 1️⃣ Validate email from header
+    if not Authorization:
+        raise HTTPException(status_code=401, detail="Missing Authorization email")
 
+    email = Authorization.lower().strip()
+
+    # 2️⃣ Load User using email
+    user = session.exec(select(User).where(User.email == email)).first()
+    if not user:
+        raise HTTPException(status_code=403, detail="User not found")
+
+    # 3️⃣ Load Role from roleId
+    role_name = "User"  # Default
+    if user.roleId:
+        role_obj = session.exec(select(Role).where(Role.id == user.roleId)).first()
+        if role_obj:
+            role_name = role_obj.name
+
+    # 4️⃣ Save attachments
     saved_files = []
     for file in attachments:
-        path = f"{UPLOAD_DIR}/{file.filename}"
-        with open(path, "wb") as f:
-            f.write(await file.read())
-        saved_files.append(f"/static/uploads/{file.filename}")
+        if file.filename:
+            safe_filename = "".join(c for c in file.filename if c.isalnum() or c in "._- ")
+            path = os.path.join(UPLOAD_DIR, safe_filename)
 
-    new_msg = TicketMessage(
+            with open(path, "wb") as f:
+                f.write(await file.read())
+
+            saved_files.append(f"/static/uploads/{safe_filename}")
+
+    # 5️⃣ Build message object
+    msg = TicketMessage(
         ticket_id=ticket_id,
-        author_name=author_name,
-        role=role,
+        author_name=user.name,       # from User table
+        role=role_name,              # from Role table
         message=message,
         is_private=is_private,
         attachments=json.dumps(saved_files) if saved_files else None,
     )
 
-    session.add(new_msg)
+    session.add(msg)
     session.commit()
-    session.refresh(new_msg)
+    session.refresh(msg)
+    return msg
 
-    return new_msg
 
-
-# -------------------------------------------
-# GET ALL MESSAGES OF A TICKET
-# -------------------------------------------
-@router.get("/{ticket_id}", response_model=list[TicketMessageRead])
-def get_messages(ticket_id: int, session: Session = Depends(get_session)):
-    msgs = session.exec(
-        select(TicketMessage).where(TicketMessage.ticket_id == ticket_id).order_by(TicketMessage.created_at.asc())
+@router.get("/{ticket_id}", response_model=List[TicketMessageRead])
+def get_messages(
+    ticket_id: int,
+    session: Session = Depends(get_session),
+):
+    """
+    Returns messages for a ticket sorted by created_at
+    """
+    messages = session.exec(
+        select(TicketMessage)
+        .where(TicketMessage.ticket_id == ticket_id)
+        .order_by(TicketMessage.created_at)
     ).all()
-    return msgs
+
+    return messages

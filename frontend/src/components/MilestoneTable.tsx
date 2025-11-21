@@ -1,5 +1,5 @@
 // components/MilestoneTable.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Edit2, Trash2, Clock, Check } from "lucide-react";
 import axios from "axios";
 import ConfirmationModal from "./ConfirmtionModal";
@@ -46,6 +46,13 @@ const MilestoneTable: React.FC<Props> = ({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pending, setPending] = useState<Milestone | null>(null);
   const [confirmAction, setConfirmAction] = useState<"complete" | null>(null);
+  const [userRole, setUserRole] = useState("");
+
+  useEffect(() => {
+    const userData = JSON.parse(localStorage.getItem("userData") || "{}");
+    const roleName = (userData.RoleName || userData.role || "").toLowerCase();
+    setUserRole(roleName);
+  }, []);
 
   const labelFor = (m: Milestone) => m.name?.trim() || m.title?.trim() || "Untitled Milestone";
 
@@ -114,6 +121,7 @@ const MilestoneTable: React.FC<Props> = ({
       await axios.put(`${apiBase}/tasks/${pending.id}`, { status: "completed" });
     }
   };
+  
 
   const handleSuccess = async () => {
     if (onRefetch) {
@@ -206,35 +214,34 @@ const MilestoneTable: React.FC<Props> = ({
                                 <Check className="w-5 h-5" />
                               </span>
                             </>
-                          ) : (
+                          ) : (userRole === "manager" || userRole === "admin") ? (
                             <>
                               <button
                                 onClick={() => onEdit(milestone)}
-                                className="p-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors group relative"
+                                className="p-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors"
                                 title="Edit"
-                                aria-label={`Edit ${labelFor(milestone)}`}
                               >
                                 <Edit2 className="w-5 h-5" />
                               </button>
 
                               <button
                                 onClick={() => handleDeleteClick(milestone)}
-                                className="p-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors group relative"
+                                className="p-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors"
                                 title="Delete"
-                                aria-label={`Delete ${labelFor(milestone)}`}
                               >
                                 <Trash2 className="w-5 h-5" />
                               </button>
 
                               <button
                                 onClick={() => openConfirmForComplete(milestone)}
-                                className="p-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition-colors group relative"
+                                className="p-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition-colors"
                                 title="Mark as completed"
-                                aria-label={`Mark ${labelFor(milestone)} as completed`}
                               >
                                 <Check className="w-5 h-5" />
                               </button>
                             </>
+                          ) : (
+                            <span className="text-sm text-slate-500">View Only</span>
                           )}
                         </div>
                       </td>

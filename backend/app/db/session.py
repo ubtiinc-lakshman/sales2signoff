@@ -5,7 +5,7 @@ def connection_string():
     return (
         f"mssql+pyodbc://{settings.DB_USER}:{settings.DB_PASSWORD}"
         f"@{settings.DB_SERVER}:{settings.DB_PORT}/{settings.DB_NAME}"
-        f"?driver=ODBC+Driver+18+for+SQL+Server&encrypt=yes&TrustServerCertificate=no"
+        f"?driver=ODBC+Driver+17+for+SQL+Server&encrypt=yes&TrustServerCertificate=no"
     )
 
 DATABASE_URL = connection_string()

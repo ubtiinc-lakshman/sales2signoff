@@ -282,7 +282,7 @@ const Step1Details = ({ formData, handleChange, managers, loadingManagers, error
               name="manager"
               value={formData.manager}
               onChange={handleChange}
-              className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl appearance-none pr-10 shadow-sm transition focus:ring-2 focus:ring-blue-500 hover:border-slate-400"
+              className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl appearance-none pr-4 shadow-sm transition focus:ring-2 focus:ring-blue-500 hover:border-slate-400"
             >
               <option value="">Select Manager...</option>
               {managers?.map((manager: any) => (
@@ -292,7 +292,6 @@ const Step1Details = ({ formData, handleChange, managers, loadingManagers, error
               ))}
             </select>
           )}
-          <ChevronDown className="absolute right-4 top-3.5 w-5 h-5 text-slate-400 pointer-events-none" />
         </div>
         {errors.manager && <p className="text-red-500 text-xs mt-1">{errors.manager}</p>}
       </div>
@@ -360,98 +359,107 @@ const Step4Billing = ({ formData, handleChange, errors }: any) => (
     </div>
   </div>
 );
-
-const Step5Review = ({ formData, onSubmit }: any) => (
-  <div className="space-y-6">
-    <div className="flex items-center gap-3 mb-6">
-      <ClipboardList className="w-8 h-8 text-blue-600" />
-      <div>
-        <h3 className="text-2xl font-bold text-slate-900">Review Project Summary</h3>
-        <p className="text-slate-600">Confirm all details before creating the project</p>
+const Step5Review = ({ formData, onSubmit }: any) => {
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <ClipboardList className="w-7 h-7 text-blue-600" />
+        <div>
+          <h3 className="text-xl font-bold text-slate-900">
+            Project Summary
+          </h3>
+          <p className="text-sm text-slate-500">
+            Review all project information below
+          </p>
+        </div>
       </div>
-    </div>
 
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {/* Project Basics */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
       <SummaryCard
-        icon={<Briefcase className="w-5 h-5 text-indigo-600" />}
         title="Project Basics"
+        icon={<Briefcase className="w-5 h-5 text-indigo-600" />}
         data={[
-          { label: "Project Name", value: formData.name || "—" },
-          { label: "Client Name", value: formData.clientName || "—" },
-          { label: "Manager", value: formData.manager || "—" },
-          { label: "Description", value: formData.description || "No description" },
+          { label: "Project Name", value: formData.name },
+          { label: "Client Name", value: formData.clientName },
+          { label: "Manager", value: formData.manager },
+          { label: "Description", value: formData.description },
         ]}
       />
 
-      {/* Workflow & Setup */}
       <SummaryCard
-        icon={<Workflow className="w-5 h-5 text-purple-600" />}
         title="Workflow & Classification"
+        icon={<Workflow className="w-5 h-5 text-purple-600" />}
         data={[
-          { label: "Project Type", value: formData.projectType || "—" },
-          { label: "Priority", value: formData.priority || "—" },
-          { label: "Department", value: formData.department || "—" },
-          { label: "Status", value: formData.status || "Not Started" },
+          { label: "Project Type", value: formData.projectType },
+          { label: "Priority", value: formData.priority },
+          { label: "Department", value: formData.department },
+          { label: "Status", value: formData.status },
         ]}
       />
 
-      {/* Timeline & Hours */}
       <SummaryCard
-        icon={<CalendarDays className="w-5 h-5 text-green-600" />}
         title="Timeline & Effort"
+        icon={<CalendarDays className="w-5 h-5 text-green-600" />}
         data={[
-          { label: "Start Date", value: formData.startDate || "—" },
-          { label: "Planned End Date", value: formData.endDate || "—" },
-          { label: "Actual End Date", value: formData.actualEndDate || "—" },
-          { label: "Estimated Hours", value: formData.estimatedHours ? `${formData.estimatedHours} hrs` : "—" },
-          { label: "Actual Hours", value: formData.actualHours ? `${Number(formData.actualHours).toFixed(1)} hrs` : "—" },
+          { label: "Start Date", value: formData.startDate },
+          { label: "Planned End Date", value: formData.endDate },
+          { label: "Actual End Date", value: formData.actualEndDate },
+          { label: "Estimated Hours", value: `${formData.estimatedHours || "—"} hrs` },
+          { label: "Actual Hours", value: `${formData.actualHours || "—"} hrs` },
         ]}
       />
 
-      {/* Financials */}
       <SummaryCard
-        icon={<CreditCard className="w-5 h-5 text-emerald-600" />}
         title="Financials"
+        icon={<CreditCard className="w-5 h-5 text-emerald-600" />}
         data={[
-          { label: "Currency", value: formData.currency || "—" },
+          { label: "Currency", value: formData.currency },
           { label: "Estimated Cost", value: formData.estimatedCost ? `${formData.currency} ${formData.estimatedCost}` : "—" },
         ]}
       />
+
     </div>
 
-    {/* Submit Button */}
-    <div className="flex justify-end mt-8 pt-6 border-t border-slate-200">
-      <button
-        onClick={onSubmit}
-        className="px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-semibold rounded-xl hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-200"
-      >
-        {formData.id ? "Update Project" : "Create Project"}
-      </button>
     </div>
-  </div>
-);
+  );
+};
 
-const SummaryCard = ({ title, icon, data }: any) => (
-  <div className="bg-gradient-to-br from-white to-slate-50 border border-slate-200 rounded-2xl p-6 shadow-md hover:shadow-lg transition-all duration-300">
-    <div className="flex items-center gap-3 mb-5">
-      <div className="p-2 bg-white rounded-lg shadow-sm border border-slate-200">
-        {icon}
-      </div>
-      <h4 className="text-sm font-bold uppercase tracking-wider text-slate-700">{title}</h4>
-    </div>
-    <div className="space-y-3">
-      {data.map((item: any, i: number) => (
-        <div key={i} className="flex justify-between items-center">
-          <span className="text-sm text-slate-600">{item.label}</span>
-          <span className="text-sm font-semibold text-slate-900">
-            {item.value || "—"}
-          </span>
+const SummaryCard = ({ title, icon, data }: any) => {
+  return (
+    <div className="h-full flex flex-col bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition">
+
+      {/* Card Header */}
+      <div className="flex items-center gap-3 mb-5">
+        <div className="p-2 bg-slate-100 rounded-lg">
+          {icon}
         </div>
-      ))}
+        <h4 className="text-sm font-semibold text-slate-800 uppercase tracking-wide">
+          {title}
+        </h4>
+      </div>
+
+      {/* Content */}
+      <div className="space-y-3 flex-1">
+        {data.map((item: any, i: number) => (
+          <div
+            key={i}
+            className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-2 last:border-none"
+          >
+            <span className="text-sm text-slate-500">
+              {item.label}
+            </span>
+            <span className="text-sm font-medium text-slate-800 text-right break-words">
+              {item.value || "—"}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
+
 
 const InputField = ({ label, name, value, errors, type = "text", ...props }: any) => {
   // Safely handle number inputs: undefined or null → empty appearance, but controlled
@@ -483,7 +491,7 @@ const SelectField = ({ label, name, value, options, errors, ...props }: any) => 
         name={name}
         value={value}
         {...props}
-        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl appearance-none pr-10 shadow-sm transition focus:ring-2 focus:ring-blue-500 hover:border-slate-400"
+        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl appearance-none pr-4 shadow-sm transition focus:ring-2 focus:ring-blue-500 hover:border-slate-400"
       >
         <option value="">Select...</option>
         {options.map((opt: string) => (
@@ -492,7 +500,6 @@ const SelectField = ({ label, name, value, options, errors, ...props }: any) => 
           </option>
         ))}
       </select>
-      <ChevronDown className="absolute right-4 top-3.5 w-5 h-5 text-slate-400 pointer-events-none" />
     </div>
     {errors && errors[name] && (
       <p className="text-red-500 text-xs mt-1">{errors[name]}</p>

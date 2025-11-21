@@ -69,12 +69,53 @@ def get_projects(session: Session = Depends(get_session)):
 
 
 # GET SINGLE PROJECT — actualHours is already there!
-@router.get("/{project_id}", response_model=Project)
-def get_project(project_id: str, session: Session = Depends(get_session)):
-    project = session.get(Project, project_id)
-    if not project:
-        raise HTTPException(status_code=404, detail="Project not found")
-    return project
+@router.get("/", response_model=List[Project])
+def get_projects(session: Session = Depends(get_session)):
+    projects = session.exec(select(Project)).all()
+
+    for project in projects:
+        # -------------------------------------------------
+        # 1. Inject current stage (the one with status = "In Progress")
+        # -------------------------------------------------
+        active_stage = session.exec(
+            select(Stage)
+            .where(
+                Stage.projectId == project.id,
+                Stage.status == "In Progress"
+            )
+            .order_by(Stage.order)
+        ).first()
+
+        if active_stage:
+            # Use blockKey if exists (canonical), otherwise fallback to name
+            stage_key = (active_stage.blockKey or active_stage.name or "").strip()
+            stage_key = stage_key.lower().replace(" ", "_").replace("&", "").replace("/", "_")
+            project.stage = stage_key  # ← This is what your frontend expects!
+        else:
+            # No active stage → check if completed or not started
+            completed = session.exec(
+                select(Stage).where(
+                    Stage.projectId == project.id, 
+                    Stage.status == "Completed"
+                )
+            ).first()
+            project.stage = "signed_off" if completed else "not_started"
+
+        # -------------------------------------------------
+        # 2. Convert dates to ISO string (so frontend comparison works)
+        # -------------------------------------------------
+        for field in ["startDate", "endDate", "actualEndDate"]:
+            val = getattr(project, field, None)
+            if val and hasattr(val, "isoformat"):
+                setattr(project, field, val.isoformat())
+
+        # -------------------------------------------------
+        # 3. Ensure actualHours is always a number (not None)
+        # -------------------------------------------------
+        if project.actualHours is None:
+            project.actualHours = 0.0
+
+    return projects
 
 
 # DEDICATED ENDPOINT — ONLY IF YOU WANT (optional but useful)
