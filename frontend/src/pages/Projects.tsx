@@ -20,13 +20,14 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import ProjectModal from "@/components/ProjectModal";
+import { getApiBase } from "../config/api-helper";
 
 interface ProjectsProps {
   currentUser: any;
 }
 
 // Adjust to your backend URL
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = getApiBase();
 
 function StageListInline({ 
   projectId, 

@@ -10,6 +10,7 @@ import StageModal from "../components/StageModal";
 import DeleteConfirmationModal from "../components/DeleteConfirmationModal";
 import ProjectCard from "../components/ProjectCard";
 import { groupMilestonesByStage } from "../utils/milestoneUtils";
+import { getApiBase } from "../config/api-helper";
 
 /* runtime-safe API base */
 const API_BASE =
@@ -17,7 +18,7 @@ const API_BASE =
   (typeof (import.meta as any) !== "undefined" && (import.meta as any).env?.VITE_API_BASE) ||
   (typeof process !== "undefined" && (process.env as any)?.NEXT_PUBLIC_API_BASE) ||
   ((typeof window !== "undefined" && (window as any).__API_BASE__) as string) ||
-  "http://127.0.0.1:8000";
+  getApiBase();
 
 /* Types */
 type Project = {
