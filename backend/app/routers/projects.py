@@ -25,7 +25,7 @@ CANONICAL_STAGES = [
 ]
 
 def generate_project_id(session: Session) -> str:
-    stmt = select(Project).order_by(desc(Project.id)).limit(1)
+    stmt = select(Project).order_by(desc(Project.createdAt)).limit(1)
     last_project = session.exec(stmt).first()
     if not last_project or not str(last_project.id).startswith("proj-"):
         return "proj-1"
