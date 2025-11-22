@@ -1,460 +1,174 @@
-// import React, { useState, useRef, useEffect } from 'react';
-// import voiceService from '../services/voiceService';
-// import { Mic, MicOff, Send, Bot, User, Sparkles, X, Volume2, VolumeX, Download, Copy } from 'lucide-react';
+import type React from "react";
+import { useState, useRef, useEffect } from "react";
+import voiceService from "../services/voiceService";
 
-// interface Message {
-//   id: string;
-//   type: 'user' | 'assistant';
-//   content: string;
-//   timestamp: Date;
-//   results?: { headers: string[]; rows: any[][] };
-//   isLoading?: boolean;
-// }
-
-// export const VoiceAssistant: React.FC = () => {
-//   const [isOpen, setIsOpen] = useState(false);
-//   const [isRecording, setIsRecording] = useState(false);
-//   const [isProcessing, setIsProcessing] = useState(false);
-//   const [messages, setMessages] = useState<Message[]>([
-//     {
-//       id: 'welcome',
-//       type: 'assistant',
-//       content: "Hi boss! I'm your AI data assistant 👋\n\nJust speak or type — ask about projects, sales, tasks, customers...\n\nTry: 'Show overdue projects' or 'Top 5 deals this month'",
-//       timestamp: new Date(),
-//     },
-//   ]);
-//   const [textInput, setTextInput] = useState('');
-//   const [serviceReady, setServiceReady] = useState(false);
-//   const [isSoundOn, setIsSoundOn] = useState(true);
-//   const [isExpanded, setIsExpanded] = useState(false);
-//   const messagesEndRef = useRef<HTMLDivElement>(null);
-//   const textareaRef = useRef<HTMLTextAreaElement>(null);
-//   const audioRef = useRef<HTMLAudioElement>(null);
-
-//   const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-//   useEffect(() => scrollToBottom(), [messages]);
-
-//   // Auto-resize textarea
-//   useEffect(() => {
-//     const ta = textareaRef.current;
-//     if (ta) {
-//       ta.style.height = 'auto';
-//       ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
-//     }
-//   }, [textInput]);
-
-//   // Health check
-//   useEffect(() => {
-//     voiceService.healthCheck().then(setServiceReady);
-//   }, []);
-
-//   const addMessage = (type: 'user' | 'assistant', content: string, data?: Partial<Message>) => {
-//     setMessages(prev => [...prev, {
-//       id: Date.now().toString(),
-//       type,
-//       content,
-//       timestamp: new Date(),
-//       ...data,
-//     }]);
-//   };
-
-//   const startRecording = () => {
-//     setIsRecording(true);
-//     voiceService.startRecording().catch(() => {
-//       addMessage('assistant', 'Microphone access denied. Please allow microphone permissions.');
-//       setIsRecording(false);
-//     });
-//   };
-
-//   const stopRecording = async () => {
-//     if (!isRecording) return;
-//     setIsRecording(false);
-//     setIsProcessing(true);
-
-//     try {
-//       const blob = await voiceService.stopRecording();
-//       if (!blob || blob.size < 1500) {
-//         addMessage('assistant', "I didn't hear anything. Try speaking louder or longer! 🎙️");
-//         setIsProcessing(false);
-//         return;
-//       }
-
-//       addMessage('assistant', '🎤 Listening and thinking...', { isLoading: true });
-//       const result = await voiceService.processVoiceQuery(blob, textInput || undefined);
-
-//       setMessages(prev => prev.filter(m => !m.isLoading));
-//       setTextInput('');
-
-//       if (result.error) {
-//         addMessage('assistant', `Sorry boss, ${result.error}`);
-//       } else {
-//         if (result.transcription) addMessage('user', result.transcription);
-//         addMessage('assistant', result.summary_short || 'Here are your results:', {
-//           results: result.table ? { headers: result.table.headers, rows: result.table.rows } : undefined,
-//         });
-//       }
-//     } catch {
-//       addMessage('assistant', 'Connection lost. Is the backend running?');
-//     } finally {
-//       setIsProcessing(false);
-//     }
-//   };
-
-//   const handleTextSubmit = async (e: React.FormEvent) => {
-//     e.preventDefault();
-//     if (!textInput.trim() || isProcessing) return;
-
-//     const question = textInput.trim();
-//     addMessage('user', question);
-//     setTextInput('');
-//     setIsProcessing(true);
-
-//     try {
-//       const result = await voiceService.executeTextQuery(question);
-//       if (result.error) {
-//         addMessage('assistant', `Error: ${result.error}`);
-//       } else {
-//         addMessage('assistant', result.summary_short || 'Done!', {
-//           results: result.table ? { headers: result.table.headers, rows: result.table.rows } : undefined,
-//         });
-//       }
-//     } catch {
-//       addMessage('assistant', 'Cannot reach server.');
-//     } finally {
-//       setIsProcessing(false);
-//     }
-//   };
-
-//   const exportData = (message: Message) => {
-//     if (!message.results) return;
-//     const csv = [
-//       message.results.headers.join(','),
-//       ...message.results.rows.map(row => row.map(cell => `"${cell}"`).join(','))
-//     ].join('\n');
-//     const blob = new Blob([csv], { type: 'text/csv' });
-//     const url = URL.createObjectURL(blob);
-//     const a = document.createElement('a');
-//     a.href = url;
-//     a.download = `data-${new Date().toISOString().slice(0, 10)}.csv`;
-//     a.click();
-//     URL.revokeObjectURL(url);
-//   };
-
-//   return (
-//     <>
-//       <audio ref={audioRef} src="/notification-sound.mp3" preload="auto" />
-
-//       {/* Floating Button */}
-//       <button
-//         onClick={() => setIsOpen(!isOpen)}
-//         className={`fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 ${isRecording
-//           ? 'bg-red-500 animate-pulse ring-4 ring-red-300 scale-110'
-//           : 'bg-gradient-to-br from-violet-600 to-indigo-600 hover:scale-110'
-//           } text-white group`}
-//       >
-//         {isRecording ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
-//         <Sparkles className="absolute -top-1 -right-1 w-6 h-6 text-yellow-400 animate-pulse" />
-//         <div className="absolute bottom-full mb-2 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-//           {isOpen ? 'Close assistant' : 'Open assistant'}
-//         </div>
-//       </button>
-
-//       {/* Chat Window */}
-//       <div className={`fixed bottom-24 right-6 z-50 bg-white rounded-3xl shadow-2xl border border-gray-200 flex flex-col transition-all duration-300 ${isOpen ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-12 opacity-0 scale-95 pointer-events-none'
-//         } ${isExpanded ? 'w-[850px] h-[82vh]' : 'w-96 h-[620px]'} max-w-[95vw]`}>
-
-//         {/* Header */}
-//         <div className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white p-5 rounded-t-3xl flex justify-between items-center">
-//           <div className="flex items-center gap-3">
-//             <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-//               <Bot className="w-6 h-6" />
-//             </div>
-//             <div>
-//               <h3 className="font-bold text-lg">Data Assistant</h3>
-//               <p className="text-xs opacity-90 flex items-center gap-1">
-//                 <span className={`w-2 h-2 rounded-full ${serviceReady ? 'bg-green-400' : 'bg-yellow-400'}`}></span>
-//                 {serviceReady ? 'Ready' : 'Starting...'}
-//               </p>
-//             </div>
-//           </div>
-//           <div className="flex items-center gap-2">
-//             <button onClick={() => setIsSoundOn(!isSoundOn)} className="hover:bg-white/20 rounded-full p-2">
-//               {isSoundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-//             </button>
-//             <button onClick={() => setIsExpanded(!isExpanded)} className="text-xs bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full">
-//               {isExpanded ? 'Compact' : 'Expand'}
-//             </button>
-//             <button onClick={() => setIsOpen(false)} className="hover:bg-white/20 rounded-full p-2">
-//               <X className="w-5 h-5" />
-//             </button>
-//           </div>
-//         </div>
-
-//         {/* Messages */}
-//         <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gradient-to-b from-gray-50 to-gray-100">
-//           {messages.map(msg => (
-//             <div key={msg.id} className={`flex items-start gap-3 ${msg.type === 'user' ? 'flex-row-reverse' : ''}`}>
-//               {msg.type === 'assistant' && (
-//                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-sm">
-//                   <Bot className="w-5 h-5 text-white" />
-//                 </div>
-//               )}
-
-//               <div className={`relative max-w-[82%] px-4 py-3 rounded-2xl shadow-sm ${msg.type === 'user'
-//                 ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white'
-//                 : 'bg-white border border-gray-200'
-//                 }`}>
-//                 <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
-//                 <div className={`text-xs mt-2 ${msg.type === 'user' ? 'text-violet-200' : 'text-gray-500'}`}>
-//                   {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-//                 </div>
-
-//                 {/* Copy Button */}
-//                 {msg.type === 'assistant' && (
-//                   <button
-//                     onClick={() => navigator.clipboard.writeText(msg.content)}
-//                     className="absolute -right-10 top-2 p-1 bg-white border border-gray-300 rounded hover:bg-gray-50 opacity-0 group-hover:opacity-100 transition-opacity"
-//                   >
-//                     <Copy className="w-3 h-3 text-gray-600" />
-//                   </button>
-//                 )}
-
-//                 {/* TABLE RENDERING */}
-//                 {msg.results && msg.results.rows.length > 0 && (
-//                   <div className="mt-4 -mx-4 overflow-x-auto">
-//                     <div className="flex justify-between items-center px-4 py-2 bg-gray-50 border-y text-xs font-medium">
-//                       <span>{msg.results.rows.length} rows</span>
-//                       <button onClick={() => exportData(msg)} className="flex items-center gap-1 text-violet-600 hover:text-violet-700">
-//                         <Download className="w-3 h-3" /> Export CSV
-//                       </button>
-//                     </div>
-//                     <table className="w-full text-xs border-collapse">
-//                       <thead className="bg-gray-100">
-//                         <tr>
-//                           {msg.results.headers.map(h => (
-//                             <th key={h} className="px-3 py-2 text-left font-medium text-gray-700 border-b border-gray-300">
-//                               {h}
-//                             </th>
-//                           ))}
-//                         </tr>
-//                       </thead>
-//                       <tbody>
-//                         {msg.results.rows.slice(0, isExpanded ? 50 : 10).map((row, i) => (
-//                           <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-//                             {row.map((cell, j) => (
-//                               <td key={j} className="px-3 py-2 border-b border-gray-200 truncate max-w-[200px]" title={String(cell)}>
-//                                 {String(cell)}
-//                               </td>
-//                             ))}
-//                           </tr>
-//                         ))}
-//                       </tbody>
-//                     </table>
-//                     {msg.results.rows.length > (isExpanded ? 50 : 10) && (
-//                       <div className="px-4 py-2 bg-gray-50 text-center text-xs text-gray-500 border-t">
-//                         Showing {isExpanded ? 50 : 10} of {msg.results.rows.length} rows
-//                       </div>
-//                     )}
-//                   </div>
-//                 )}
-//               </div>
-
-//               {msg.type === 'user' && (
-//                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center shadow-sm">
-//                   <User className="w-5 h-5 text-white" />
-//                 </div>
-//               )}
-//             </div>
-//           ))}
-
-//           {isProcessing && (
-//             <div className="flex justify-center py-4">
-//               <div className="flex items-center gap-2 text-gray-600">
-//                 <div className="flex gap-1">
-//                   <div className="w-2 h-2 bg-violet-600 rounded-full animate-bounce"></div>
-//                   <div className="w-2 h-2 bg-violet-600 rounded-full animate-bounce delay-100"></div>
-//                   <div className="w-2 h-2 bg-violet-600 rounded-full animate-bounce delay-200"></div>
-//                 </div>
-//                 <span className="text-sm">Thinking...</span>
-//               </div>
-//             </div>
-//           )}
-
-//           <div ref={messagesEndRef} />
-//         </div>
-
-//         {/* Input */}
-//         {/* Input Area - PERFECTLY ALIGNED MIC */}
-//         <form onSubmit={handleTextSubmit} className="p-4 bg-white border-t border-gray-200">
-//           <div className="flex gap-3 items-center">
-//             {/* Text Input */}
-//             <div className="flex-1 relative">
-//               <textarea
-//                 ref={textareaRef}
-//                 value={textInput}
-//                 onChange={e => setTextInput(e.target.value)}
-//                 placeholder={isRecording ? "Recording... release to send" : "Ask about your data..."}
-//                 className="w-full px-5 py-3.5 pr-14 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none text-sm placeholder-gray-500 transition-all"
-//                 rows={1}
-//                 disabled={isProcessing || isRecording}
-//                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleTextSubmit(e)}
-//               />
-
-//               {/* MIC BUTTON - PERFECTLY CENTERED */}
-//               <button
-//                 type="button"
-//                 onMouseDown={startRecording}
-//                 onMouseUp={stopRecording}
-//                 onTouchStart={startRecording}
-//                 onTouchEnd={stopRecording}
-//                 className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shadow-md
-//           ${isRecording
-//                     ? 'bg-red-500 text-white animate-pulse ring-4 ring-red-300'
-//                     : 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white hover:shadow-lg hover:scale-105'
-//                   }`}
-//                 aria-label={isRecording ? "Stop recording" : "Start recording"}
-//               >
-//                 {isRecording ? (
-//                   <MicOff className="w-5 h-5" />
-//                 ) : (
-//                   <Mic className="w-5 h-5" />
-//                 )}
-//               </button>
-//             </div>
-
-//             {/* Send Button */}
-//             <button
-//               type="submit"
-//               disabled={!textInput.trim() || isProcessing || isRecording}
-//               className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 shadow-md
-//         ${textInput.trim() && !isRecording && !isProcessing
-//                   ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white hover:scale-105 hover:shadow-lg'
-//                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-//                 }`}
-//             >
-//               <Send className="w-5 h-5" />
-//             </button>
-//           </div>
-
-//           {/* Hint Text */}
-//           <p className="text-xs text-center text-gray-500 mt-3 flex items-center justify-center gap-2">
-//             {isRecording ? (
-//               <>
-//                 <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-//                 Recording — release mic to send
-//               </>
-//             ) : (
-//               <>
-//                 <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-//                 Hold mic to speak • Enter to send
-//               </>
-//             )}
-//           </p>
-//         </form>
-//       </div>
-//     </>
-//   );
-// };
-
-// export default VoiceAssistant;
-
-
-
-
-
-import React, { useState, useRef, useEffect } from 'react';
-import voiceService from '../services/voiceService';
-import { Mic, MicOff, Send, Bot, User, Sparkles, X, Volume2, VolumeX, Download, Copy } from 'lucide-react';
+import {
+  Mic,
+  MicOff,
+  Send,
+  Bot,
+  User,
+  MessageCircle,
+  Volume2,
+  VolumeX,
+  Download,
+  Copy,
+  Loader2,
+  Sparkles,
+  X,
+} from "lucide-react";
 
 interface Message {
   id: string;
-  type: 'user' | 'assistant';
+  type: "user" | "assistant";
   content: string;
   timestamp: Date;
   results?: { headers: string[]; rows: any[][] };
   isLoading?: boolean;
 }
 
-export const VoiceAssistant: React.FC = () => {
+let messageIdCounter = 0;
+const generateId = () => `msg-${++messageIdCounter}-${Date.now()}`;
+
+const renderContent = (text: string) => {
+  return text.split("\n").map((line, i) => (
+    <p key={i} className={i > 0 ? "mt-3" : ""}>
+      {line.split("**").map((part, j) =>
+        j % 2 === 1 ? (
+          <strong key={j} className="font-semibold text-foreground">
+            {part}
+          </strong>
+        ) : (
+          part
+        )
+      )}
+    </p>
+  ));
+};
+
+export default function VoiceAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: 'welcome',
-      type: 'assistant',
-      content: "Hi boss! I'm your AI data assistant 👋\n\nJust speak or type — ask about projects, sales, tasks, customers...\n\nTry: **Show overdue projects** or **Top 5 deals this month**",
+      id: "welcome",
+      type: "assistant",
+      content:
+        "Hi! I'm your AI data assistant 👋\n\nJust **speak or type** — ask about projects, sales, tasks, customers...\n\nTry saying: **'Show overdue projects'** or **'Top 5 deals this month'**",
       timestamp: new Date(),
     },
   ]);
-  const [textInput, setTextInput] = useState('');
+  const [textInput, setTextInput] = useState("");
   const [serviceReady, setServiceReady] = useState(false);
   const [isSoundOn, setIsSoundOn] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isHolding, setIsHolding] = useState(false);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
 
-  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToBottom = () =>
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   useEffect(() => scrollToBottom(), [messages]);
 
-  // Auto-resize textarea
   useEffect(() => {
     const ta = textareaRef.current;
     if (ta) {
-      ta.style.height = 'auto';
+      ta.style.height = "auto";
       ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
     }
   }, [textInput]);
 
-  // Health check
   useEffect(() => {
-    voiceService.healthCheck().then(setServiceReady);
+    const check = async () => setServiceReady(await voiceService.healthCheck());
+    check();
+    const interval = setInterval(check, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  const addMessage = (type: 'user' | 'assistant', content: string, data?: Partial<Message>) => {
-    setMessages(prev => [...prev, {
-      id: Date.now().toString(),
-      type,
-      content,
-      timestamp: new Date(),
-      ...data,
-    }]);
+  const addMessage = (
+    type: "user" | "assistant",
+    content: string,
+    data?: Partial<Message>
+  ) => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: generateId(),
+        type,
+        content,
+        timestamp: new Date(),
+        ...data,
+      },
+    ]);
   };
 
-  const startRecording = () => {
-    setIsRecording(true);
-    voiceService.startRecording().catch(() => {
-      addMessage('assistant', 'Microphone access denied. Please allow microphone permissions.');
+  const startRecording = async () => {
+    try {
+      setIsHolding(true);
+      await voiceService.startRecording();
+      setIsRecording(true);
+    } catch {
+      addMessage(
+        "assistant",
+        "⚠️ Microphone access denied. Please allow permissions and refresh."
+      );
       setIsRecording(false);
-    });
+      setIsHolding(false);
+    }
   };
 
   const stopRecording = async () => {
+    setIsHolding(false);
     if (!isRecording) return;
     setIsRecording(false);
     setIsProcessing(true);
+
     try {
       const blob = await voiceService.stopRecording();
-      if (!blob || blob.size < 1500) {
-        addMessage('assistant', "I didn't hear anything. Try speaking louder or longer! 🎙️");
-        setIsProcessing(false);
+      if (!blob || blob.size < 2000) {
+        addMessage(
+          "assistant",
+          "I didn't hear anything. Try speaking louder! 🎙️"
+        );
         return;
       }
-      addMessage('assistant', '🎤 Listening and thinking...', { isLoading: true });
-      const result = await voiceService.processVoiceQuery(blob, textInput || undefined);
-      setMessages(prev => prev.filter(m => !m.isLoading));
-      setTextInput('');
+
+      const loadingId = generateId();
+      addMessage("assistant", "🎧 Listening & analyzing...", {
+        id: loadingId,
+        isLoading: true,
+      });
+
+      const result = await voiceService.processVoiceQuery(blob);
+
+      setMessages((prev) => prev.filter((m) => m.id !== loadingId));
+
       if (result.error) {
-        addMessage('assistant', `Sorry boss, ${result.error}`);
+        addMessage("assistant", `Sorry, ${result.error}`);
       } else {
-        if (result.transcription) addMessage('user', result.transcription);
-        addMessage('assistant', result.summary_short || 'Here are your results:', {
-          results: result.table ? { headers: result.table.headers, rows: result.table.rows } : undefined,
-        });
+        if (result.transcription) addMessage("user", result.transcription);
+        addMessage(
+          "assistant",
+          result.summary_short || "Here's what I found:",
+          {
+            results: result.table
+              ? { headers: result.table.headers, rows: result.table.rows }
+              : undefined,
+          }
+        );
+        if (isSoundOn && result.summary_short) {
+          const utterance = new SpeechSynthesisUtterance(result.summary_short);
+          utterance.rate = 0.95;
+          speechSynthesis.speak(utterance);
+        }
       }
-    } catch {
-      addMessage('assistant', 'Connection lost. Is the backend running?');
+    } catch (err) {
+      addMessage(
+        "assistant",
+        "Backend not responding. Is python main.py running?"
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -463,261 +177,351 @@ export const VoiceAssistant: React.FC = () => {
   const handleTextSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!textInput.trim() || isProcessing) return;
+
     const question = textInput.trim();
-    addMessage('user', question);
-    setTextInput('');
+    addMessage("user", question);
+    setTextInput("");
     setIsProcessing(true);
+
     try {
       const result = await voiceService.executeTextQuery(question);
       if (result.error) {
-        addMessage('assistant', `Error: ${result.error}`);
+        addMessage("assistant", `Error: ${result.error}`);
       } else {
-        addMessage('assistant', result.summary_short || 'Done!', {
-          results: result.table ? { headers: result.table.headers, rows: result.table.rows } : undefined,
+        addMessage("assistant", result.summary_short || "Done!", {
+          results: result.table
+            ? { headers: result.table.headers, rows: result.table.rows }
+            : undefined,
         });
+        if (isSoundOn && result.summary_short) {
+          speechSynthesis.speak(
+            new SpeechSynthesisUtterance(result.summary_short)
+          );
+        }
       }
     } catch {
-      addMessage('assistant', 'Cannot reach server.');
+      addMessage("assistant", "Cannot reach backend server.");
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const exportData = (message: Message) => {
-    if (!message.results) return;
+  const exportCSV = (msg: Message) => {
+    if (!msg.results) return;
     const csv = [
-      message.results.headers.join(','),
-      ...message.results.rows.map(row => Object.values(row).map(cell => `"${cell}"`).join(','))
-    ].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+      msg.results.headers.join(","),
+      ...msg.results.rows.map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+      ),
+    ].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `data-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `export-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  // MARKDOWN TO HTML CONVERTER (supports **bold**, *italic*, and newlines)
-  const renderContent = (text: string) => {
-    const html = text
-      .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-indigo-600">$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em class="italic text-indigo-500">$1</em>')
-      .replace(/\n/g, '<br/>');
-
-    return <div dangerouslySetInnerHTML={{ __html: html }} />;
-  };
-
   return (
     <>
-      <audio ref={audioRef} src="/notification-sound.mp3" preload="auto" />
-
-      {/* Floating Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 ${isRecording
-            ? 'bg-red-500 animate-pulse ring-4 ring-red-300 scale-110'
-            : 'bg-gradient-to-br from-violet-600 to-indigo-600 hover:scale-110'
-          } text-white group`}
+        className={` mb-6 fixed bottom-4 sm:bottom-12 right-4 sm:right-6 z-50 w-12 sm:w-14 h-12 sm:h-14 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 ease-out group
+          ${
+            isRecording
+              ? "bg-red-500 animate-pulse ring-8 ring-red-200"
+              : serviceReady
+              ? "bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 hover:scale-110 hover:shadow-xl"
+              : "bg-neutral-400 cursor-not-allowed"
+          }
+        `}
       >
-        {isRecording ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
-        <Sparkles className="absolute -top-1 -right-1 w-6 h-6 text-yellow-400 animate-pulse" />
-        <div className="absolute bottom-full mb-2 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-          {isOpen ? 'Close assistant' : 'Open assistant'}
-        </div>
+        {isRecording ? (
+          <Sparkles className="w-5 sm:w-6 h-5 sm:h-6 text-white animate-bounce" />
+        ) : (
+          <MessageCircle className="w-5 sm:w-6 h-5 sm:h-6 text-white" />
+        )}
+        <span className="absolute -bottom-11 left-1/2 -translate-x-1/2 text-xs font-medium text-neutral-600 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          {isOpen ? "Close" : "Open"}
+        </span>
       </button>
 
-      {/* Chat Window */}
-      <div className={`fixed bottom-24 right-6 z-50 bg-white rounded-3xl shadow-2xl border border-gray-200 flex flex-col transition-all duration-300 ${isOpen ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-12 opacity-0 scale-95 pointer-events-none'
-        } ${isExpanded ? 'w-[850px] h-[82vh]' : 'w-96 h-[620px]'} max-w-[95vw]`}>
-
-        {/* Header */}
-        <div className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white p-5 rounded-t-3xl flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-              <Bot className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="font-bold text-lg">Data Assistant</h3>
-              <p className="text-xs opacity-90 flex items-center gap-1">
-                <span className={`w-2 h-2 rounded-full ${serviceReady ? 'bg-green-400' : 'bg-yellow-400'}`}></span>
-                {serviceReady ? 'Ready' : 'Starting...'}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button onClick={() => setIsSoundOn(!isSoundOn)} className="hover:bg-white/20 rounded-full p-2">
-              {isSoundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-            </button>
-            <button onClick={() => setIsExpanded(!isExpanded)} className="text-xs bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full">
-              {isExpanded ? 'Compact' : 'Expand'}
-            </button>
-            <button onClick={() => setIsOpen(false)} className="hover:bg-white/20 rounded-full p-2">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gradient-to-b from-gray-50 to-gray-100">
-          {messages.map(msg => (
-            <div key={msg.id} className={`flex items-start gap-3 ${msg.type === 'user' ? 'flex-row-reverse' : ''}`}>
-              {msg.type === 'assistant' && (
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-sm">
-                  <Bot className="w-5 h-5 text-white" />
-                </div>
-              )}
-
-              <div className={`relative max-w-[82%] px-4 py-3 rounded-2xl shadow-sm group ${msg.type === 'user'
-                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white'
-                  : 'bg-white border border-gray-200'
-                }`}>
-
-                {/* Summary with real bold & line breaks */}
-                <div className="text-sm leading-relaxed">
-                  {renderContent(msg.content)}
-                </div>
-
-                <div className={`text-xs mt-2 ${msg.type === 'user' ? 'text-violet-200' : 'text-gray-500'}`}>
-                  {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </div>
-
-                {/* Copy Button */}
-                {msg.type === 'assistant' && (
-                  <button
-                    onClick={() => navigator.clipboard.writeText(msg.content)}
-                    className="absolute -right-10 top-2 p-1 bg-white border border-gray-300 rounded hover:bg-gray-50 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <Copy className="w-3 h-3 text-gray-600" />
-                  </button>
-                )}
-
-                {/* TABLE RENDERING */}
-                {msg.results && msg.results.rows.length > 0 && (
-                  <div className="mt-4 -mx-4 overflow-x-auto">
-                    <div className="flex justify-between items-center px-4 py-2 bg-gray-50 border-y text-xs font-medium text-gray-700">
-                      <span>{msg.results.rows.length} rows</span>
-                      <button onClick={() => exportData(msg)} className="flex items-center gap-1 text-violet-600 hover:text-violet-700">
-                        <Download className="w-3 h-3" /> Export CSV
-                      </button>
-                    </div>
-                    <table className="w-full text-xs border-collapse">
-                      <thead className="bg-gray-100">
-                        <tr>
-                          {msg.results.headers.map(h => (
-                            <th key={h} className="px-3 py-2 text-left font-medium text-gray-700 border-b border-gray-300">
-                              {h}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {msg.results.rows.slice(0, isExpanded ? 50 : 10).map((row, i) => (
-                          <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                            {Object.values(row).map((cell, j) => (
-                              <td key={j} className="px-3 py-2 border-b border-gray-200 truncate max-w-[200px]" title={String(cell)}>
-                                {String(cell)}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {msg.results.rows.length > (isExpanded ? 50 : 10) && (
-                      <div className="px-4 py-2 bg-gray-50 text-center text-xs text-gray-500 border-t">
-                        Showing {isExpanded ? 50 : 10} of {msg.results.rows.length} rows
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* No data but query succeeded */}
-                {msg.type === 'assistant' && msg.results && msg.results.rows.length === 0 && (
-                  <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
-                    Query completed — no matching data found.
-                  </div>
-                )}
+      {isOpen && (
+        <div
+          className={`fixed inset-4 sm:inset-auto sm:bottom-24 sm:right-6 z-50 bg-white rounded-lg sm:rounded-xl shadow-2xl border border-slate-200 flex flex-col transition-all duration-300 ease-out
+          ${
+            isExpanded
+              ? "sm:w-[900px] sm:h-[85vh] w-full h-[85vh]"
+              : "sm:w-72 sm:h-[520px] w-full h-[520px]"
+          }`}
+        >
+          <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-t-xl flex justify-between items-center gap-2">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <div className="w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0 backdrop-blur-sm border border-white/20">
+                <Bot className="w-4 sm:w-5 h-4 sm:h-5 text-white" />
               </div>
-
-              {msg.type === 'user' && (
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center shadow-sm">
-                  <User className="w-5 h-5 text-white" />
-                </div>
-              )}
-            </div>
-          ))}
-
-          {isProcessing && (
-            <div className="flex justify-center py-4">
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="flex gap-1">
-                  <div className="w-2 h-2 bg-violet-600 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-violet-600 rounded-full animate-bounce delay-100"></div>
-                  <div className="w-2 h-2 bg-violet-600 rounded-full animate-bounce delay-200"></div>
-                </div>
-                <span className="text-sm">Thinking...</span>
+              <div className="min-w-0">
+                <h3 className="font-bold text-sm sm:text-base tracking-tight truncate">
+                  Data Assistant
+                </h3>
+                <p className="text-xs opacity-90 font-medium flex items-center gap-1.5 whitespace-nowrap">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                      serviceReady
+                        ? "bg-green-300 animate-pulse"
+                        : "bg-amber-300"
+                    }`}
+                  ></span>
+                  <span className="text-xs">
+                    {serviceReady ? "Ready" : "Connecting..."}
+                  </span>
+                </p>
               </div>
             </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input Area */}
-        <form onSubmit={handleTextSubmit} className="p-4 bg-white border-t border-gray-200">
-          <div className="flex gap-3 items-center">
-            <div className="flex-1 relative">
-              <textarea
-                ref={textareaRef}
-                value={textInput}
-                onChange={e => setTextInput(e.target.value)}
-                placeholder={isRecording ? "Recording... release to send" : "Ask about your data..."}
-                className="w-full px-5 py-3.5 pr-14 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none text-sm placeholder-gray-500 transition-all"
-                rows={1}
-                disabled={isProcessing || isRecording}
-                onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleTextSubmit(e)}
-              />
+            <div className="flex items-center gap-1 flex-shrink-0">
               <button
-                type="button"
-                onMouseDown={startRecording}
-                onMouseUp={stopRecording}
-                onTouchStart={startRecording}
-                onTouchEnd={stopRecording}
-                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shadow-md ${isRecording
-                    ? 'bg-red-500 text-white animate-pulse ring-4 ring-red-300'
-                    : 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white hover:shadow-lg hover:scale-105'
-                  }`}
+                onClick={() => setIsSoundOn(!isSoundOn)}
+                className="p-1 sm:p-1.5 hover:bg-white/20 rounded-md transition-colors duration-200"
+                aria-label="Toggle sound"
               >
-                {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                {isSoundOn ? (
+                  <Volume2 className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
+                ) : (
+                  <VolumeX className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
+                )}
+              </button>
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="hidden sm:block text-xs px-2 py-0.5 bg-white/20 hover:bg-white/30 rounded-md transition-colors duration-200 font-medium"
+              >
+                {isExpanded ? "Compact" : "Expand"}
+              </button>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="p-1 sm:p-1.5 hover:bg-white/20 rounded-md transition-colors duration-200"
+                aria-label="Close"
+              >
+                <X className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
               </button>
             </div>
-            <button
-              type="submit"
-              disabled={!textInput.trim() || isProcessing || isRecording}
-              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 shadow-md ${textInput.trim() && !isRecording && !isProcessing
-                  ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white hover:scale-105 hover:shadow-lg'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                }`}
-            >
-              <Send className="w-5 h-5" />
-            </button>
           </div>
-          <p className="text-xs text-center text-gray-500 mt-3 flex items-center justify-center gap-2">
-            {isRecording ? (
-              <>
-                <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-                Recording — release mic to send
-              </>
-            ) : (
-              <>
-                <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                Hold mic to speak • Enter to send
-              </>
+
+          <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-2.5 bg-white">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex items-start gap-1.5 sm:gap-2 ${
+                  msg.type === "user" ? "flex-row-reverse" : ""
+                }`}
+              >
+                {msg.type === "assistant" && (
+                  <div className="w-6 sm:w-7 h-6 sm:h-7 rounded-full bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center shadow-md flex-shrink-0">
+                    <Bot className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-white" />
+                  </div>
+                )}
+
+                <div
+                  className={`relative max-w-[85%] sm:max-w-[82%] rounded-md px-3 sm:px-4 py-2 shadow-sm group text-xs sm:text-sm
+                  ${
+                    msg.type === "user"
+                      ? "bg-blue-600 text-white rounded-br-none"
+                      : "bg-slate-100 border border-slate-200 text-slate-900 rounded-bl-none"
+                  }
+                `}
+                >
+                  <div className="leading-tight">
+                    {renderContent(msg.content)}
+                  </div>
+
+                  {msg.isLoading && (
+                    <div className="flex gap-1.5 mt-1.5 pt-1.5 border-t border-current/10">
+                      <Loader2 className="w-2.5 sm:w-3 h-2.5 sm:h-3 animate-spin text-blue-600 flex-shrink-0" />
+                      <span className="text-xs opacity-70">Processing...</span>
+                    </div>
+                  )}
+
+                  {msg.results && msg.results.rows.length > 0 && (
+                    <div className="mt-2 -mx-3 sm:-mx-4">
+                      <div className="flex justify-between items-center px-3 sm:px-4 py-1.5 bg-slate-50 border-y border-slate-200 text-xs font-semibold text-slate-600 sticky top-0 z-10 gap-1">
+                        <span className="truncate text-xs">
+                          {msg.results.rows.length} rows
+                        </span>
+                        <button
+                          onClick={() => exportCSV(msg)}
+                          className="flex items-center gap-0.5 text-blue-600 hover:text-blue-700 transition-colors flex-shrink-0"
+                          aria-label="Export CSV"
+                        >
+                          <Download className="w-2.5 sm:w-3 h-2.5 sm:h-3" />
+                          <span className="hidden sm:inline text-xs">CSV</span>
+                        </button>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead className="bg-slate-50 border-b border-slate-200">
+                            <tr>
+                              {msg.results.headers.map((h) => (
+                                <th
+                                  key={h}
+                                  className="px-2 sm:px-3 py-1.5 text-left font-semibold text-slate-700 capitalize whitespace-nowrap text-xs"
+                                >
+                                  {h.replace(/_/g, " ")}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {msg.results.rows
+                              .slice(0, isExpanded ? 100 : 8)
+                              .map((row, i) => {
+                                const rowData = Array.isArray(row)
+                                  ? row
+                                  : Object.values(row);
+                                return (
+                                  <tr
+                                    key={i}
+                                    className={`border-b border-slate-200 text-xs ${
+                                      i % 2 === 0 ? "bg-white" : "bg-slate-50"
+                                    } hover:bg-blue-50 transition-colors`}
+                                  >
+                                    {rowData.map((cell, j) => (
+                                      <td
+                                        key={j}
+                                        className="px-2 sm:px-3 py-1 max-w-xs truncate text-slate-700 text-xs"
+                                        title={String(cell ?? "")}
+                                      >
+                                        {cell == null || cell === ""
+                                          ? "—"
+                                          : String(cell)}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                );
+                              })}
+                          </tbody>
+                        </table>
+                      </div>
+                      {msg.results.rows.length > (isExpanded ? 100 : 8) && (
+                        <div className="px-3 sm:px-4 py-1 bg-slate-50 text-center text-xs text-slate-600 border-t border-slate-200">
+                          +{msg.results.rows.length - (isExpanded ? 100 : 8)}{" "}
+                          more
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div
+                    className={`text-xs mt-1.5 font-medium ${
+                      msg.type === "user" ? "text-white/70" : "text-slate-500"
+                    }`}
+                  >
+                    {msg.timestamp.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </div>
+
+                  {msg.type === "assistant" && (
+                    <button
+                      onClick={() => navigator.clipboard.writeText(msg.content)}
+                      className="absolute -right-7 sm:-right-8 top-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 bg-white border border-slate-200 rounded-md shadow hover:bg-slate-50"
+                      aria-label="Copy"
+                    >
+                      <Copy className="w-2.5 sm:w-3 h-2.5 sm:h-3 text-slate-600" />
+                    </button>
+                  )}
+                </div>
+
+                {msg.type === "user" && (
+                  <div className="w-6 sm:w-7 h-6 sm:h-7 rounded-full bg-gradient-to-br from-neutral-700 to-neutral-800 flex items-center justify-center shadow-md flex-shrink-0">
+                    <User className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-white" />
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {isProcessing && (
+              <div className="flex justify-center py-2.5">
+                <div className="flex items-center gap-1.5 text-slate-600">
+                  <Loader2 className="w-3 sm:w-3.5 h-3 sm:h-3.5 animate-spin text-blue-600 flex-shrink-0" />
+                  <span className="text-xs font-medium">Processing...</span>
+                </div>
+              </div>
             )}
-          </p>
-        </form>
-      </div>
+            <div ref={messagesEndRef} />
+          </div>
+
+          <form
+            onSubmit={handleTextSubmit}
+            className="border-t border-slate-200 bg-white px-3 sm:px-4 py-2.5 sm:py-3"
+          >
+            <div className="flex gap-1.5 sm:gap-2 items-end">
+              <div className="flex-1 relative">
+                <textarea
+                  ref={textareaRef}
+                  value={textInput}
+                  onChange={(e) => setTextInput(e.target.value)}
+                  placeholder={
+                    isRecording ? "Recording..." : "Ask about your data..."
+                  }
+                  className="w-full px-3 sm:px-4 py-1.5 sm:py-2 pr-10 sm:pr-11 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-xs sm:text-sm text-slate-900 placeholder-slate-500 transition-all"
+                  rows={1}
+                  disabled={isProcessing}
+                  onKeyDown={(e) =>
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !isRecording &&
+                    handleTextSubmit(e)
+                  }
+                />
+                <div className="absolute right-1 sm:right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
+                  <button
+                    type="button"
+                    onMouseDown={startRecording}
+                    onMouseUp={stopRecording}
+                    onTouchStart={startRecording}
+                    onTouchEnd={stopRecording}
+                    disabled={isProcessing}
+                    className={`w-7 sm:w-8 h-7 sm:h-8 rounded-md flex items-center justify-center transition-all pointer-events-auto text-xs
+                      ${
+                        isHolding
+                          ? "bg-red-500 text-white animate-pulse ring-3 ring-red-200 scale-110"
+                          : "bg-blue-600 text-white hover:bg-blue-700 shadow-md"
+                      }
+                    `}
+                    aria-label="Voice input"
+                  >
+                    {isHolding ? (
+                      <MicOff className="w-3.5 sm:w-4 h-3.5 sm:w-4" />
+                    ) : (
+                      <Mic className="w-3.5 sm:w-4 h-3.5 sm:w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={!textInput.trim() || isProcessing || isRecording}
+                className={`w-8 sm:w-9 h-8 sm:h-9 rounded-md flex items-center justify-center transition-all shadow-md font-medium flex-shrink-0
+                  ${
+                    textInput.trim() && !isRecording && !isProcessing
+                      ? "bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg"
+                      : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  }
+                `}
+                aria-label="Send"
+              >
+                <Send className="w-3.5 sm:w-4 h-3.5 sm:w-4" />
+              </button>
+            </div>
+
+            <p className="text-center text-xs text-slate-600 mt-1.5 font-medium leading-tight">
+              {isRecording ? <>🔴 Recording</> : <>Hold mic • Enter to send</>}
+            </p>
+          </form>
+        </div>
+      )}
     </>
   );
-};
-
-export default VoiceAssistant;
+}
